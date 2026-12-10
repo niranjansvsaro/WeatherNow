@@ -1,5 +1,16 @@
 import 'package:flutter/material.dart';
 
+/// Broad atmospheric visual categories used by the background and animation system.
+enum WeatherVisualType {
+  sunny,
+  partlyCloudy,
+  cloudy,
+  rainy,
+  thunderstorm,
+  snowy,
+  night,
+}
+
 /// Metadata describing a mapped WMO weather condition.
 class WeatherConditionInfo {
   final String label;
@@ -14,7 +25,7 @@ class WeatherConditionInfo {
 }
 
 /// Maps Open-Meteo WMO weather interpretation codes to human-readable
-/// descriptions and consistent rounded Material icons.
+/// descriptions, Material icons, and animation/background categories.
 class WeatherCodeHelper {
   WeatherCodeHelper._();
 
@@ -130,5 +141,49 @@ class WeatherCodeHelper {
           icon: Icons.cloud_outlined,
         );
     }
+  }
+
+  /// Returns an icon appropriate for both WMO [code] and day/night state.
+  static IconData iconFor(int code, {bool isDay = true}) {
+    if (!isDay) {
+      if (code == 0 || code == 1) {
+        return Icons.bedtime_rounded;
+      }
+      if (code == 2) {
+        return Icons.nights_stay_rounded;
+      }
+    }
+    return fromCode(code).icon;
+  }
+
+  /// Maps Open-Meteo WMO [code] and [isDay] to a [WeatherVisualType].
+  static WeatherVisualType visualTypeFor(int code, {required bool isDay}) {
+    if (code >= 95 && code <= 99) {
+      return WeatherVisualType.thunderstorm;
+    }
+    if ((code >= 71 && code <= 77) ||
+        code == 85 ||
+        code == 86 ||
+        code == 56 ||
+        code == 57 ||
+        code == 66 ||
+        code == 67) {
+      return WeatherVisualType.snowy;
+    }
+    if ((code >= 51 && code <= 55) ||
+        (code >= 61 && code <= 65) ||
+        (code >= 80 && code <= 82)) {
+      return WeatherVisualType.rainy;
+    }
+    if (!isDay) {
+      return WeatherVisualType.night;
+    }
+    if (code == 0 || code == 1) {
+      return WeatherVisualType.sunny;
+    }
+    if (code == 2) {
+      return WeatherVisualType.partlyCloudy;
+    }
+    return WeatherVisualType.cloudy;
   }
 }

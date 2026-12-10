@@ -1,39 +1,50 @@
 import 'package:flutter/material.dart';
 
-/// Color tokens and Material 3 light/dark themes aligned with the WeatherNow
-/// Google Stitch design system.
+/// Liquid Glass color tokens and Material 3 themes matching the WeatherNow
+/// Level 3 Google Stitch design system (`12188459927482166121`).
 class AppColors {
   AppColors._();
 
-  // Brand & Semantic colors
+  // Core Brand & Semantic Accents
   static const Color primary = Color(0xFF2563EB);
   static const Color primaryDeep = Color(0xFF004AC6);
   static const Color secondary = Color(0xFF38BDF8);
+  static const Color secondaryCyan = Color(0xFF7BD0FF);
+  static const Color stitchSky = Color(0xFF8ED5FF);
+  static const Color tertiaryAmber = Color(0xFFFFC42F);
+  static const Color tertiaryAmberDeep = Color(0xFFF9BD22);
+  static const Color tertiaryFixed = Color(0xFFFFDF9F);
   static const Color success = Color(0xFF16A34A);
+  static const Color successMint = Color(0xFF34D399);
+  static const Color warningAmber = Color(0xFFF59E0B);
   static const Color error = Color(0xFFEF4444);
 
-  // Light surface palette
+  // Light Mode Liquid Glass Surface Tokens
   static const Color lightBackground = Color(0xFFF5F8FF);
   static const Color lightSurfaceLow = Color(0xFFF1F4FB);
   static const Color lightSurfaceContainer = Color(0xFFEBEEF5);
   static const Color lightSurfaceHigh = Color(0xFFE5E8EF);
   static const Color lightCard = Color(0xFFFFFFFF);
   static const Color lightPrimaryText = Color(0xFF172554);
-  static const Color lightSecondaryText = Color(0xFF64748B);
+  static const Color lightSecondaryText = Color(0xFF475569);
   static const Color lightBorder = Color(0xFFE2E8F0);
   static const Color lightPrimaryFixed = Color(0xFFDBE1FF);
   static const Color lightSecondaryFixed = Color(0xFFC4E7FF);
 
-  // Dark surface palette
-  static const Color darkBackground = Color(0xFF0B1120);
-  static const Color darkSurfaceLow = Color(0xFF111A2E);
-  static const Color darkSurfaceContainer = Color(0xFF17223B);
-  static const Color darkSurfaceHigh = Color(0xFF1E2B4A);
-  static const Color darkCard = Color(0xFF141E36);
-  static const Color darkPrimaryText = Color(0xFFF1F5F9);
-  static const Color darkSecondaryText = Color(0xFF94A3B8);
-  static const Color darkBorder = Color(0xFF233252);
-  static const Color darkPrimary = Color(0xFF3B82F6);
+  // Dark Mode Liquid Glass Surface Tokens (Stitch L3 Midnight Obsidian)
+  static const Color darkBackground = Color(0xFF0A1326);
+  static const Color darkSurfaceLowest = Color(0xFF050E21);
+  static const Color darkSurfaceLow = Color(0xFF131B2F);
+  static const Color darkSurfaceContainer = Color(0xFF171F33);
+  static const Color darkSurfaceHigh = Color(0xFF212A3E);
+  static const Color darkSurfaceHighest = Color(0xFF2C3449);
+  static const Color darkCard = Color(0xFF171F33);
+  static const Color darkPrimaryText = Color(0xFFDAE2FD);
+  static const Color darkSecondaryText = Color(0xFFBDC8D1);
+  static const Color darkBorder = Color(0xFF3E484F);
+  static const Color darkPrimary = Color(0xFF8ED5FF);
+  static const Color darkSecondaryPeriwinkle = Color(0xFFB4C5FF);
+  static const Color darkPrimaryContainer = Color(0xFF38BDF8);
 }
 
 class AppTheme {
@@ -47,6 +58,7 @@ class AppTheme {
       onPrimary: Colors.white,
       secondary: AppColors.secondary,
       onSecondary: const Color(0xFF001E2C),
+      tertiary: AppColors.tertiaryAmberDeep,
       surface: AppColors.lightBackground,
       onSurface: AppColors.lightPrimaryText,
       error: AppColors.error,
@@ -61,7 +73,7 @@ class AppTheme {
       cardColor: AppColors.lightCard,
       dividerColor: AppColors.lightBorder,
       appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.lightBackground,
+        backgroundColor: Colors.transparent,
         foregroundColor: AppColors.lightPrimaryText,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -76,12 +88,14 @@ class AppTheme {
 
   static ThemeData get darkTheme {
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.darkPrimary,
+      seedColor: AppColors.darkPrimaryContainer,
       brightness: Brightness.dark,
       primary: AppColors.darkPrimary,
-      onPrimary: Colors.white,
-      secondary: AppColors.secondary,
-      onSecondary: const Color(0xFF001E2C),
+      onPrimary: const Color(0xFF00354A),
+      primaryContainer: AppColors.darkPrimaryContainer,
+      secondary: AppColors.darkSecondaryPeriwinkle,
+      onSecondary: const Color(0xFF002A78),
+      tertiary: AppColors.tertiaryAmber,
       surface: AppColors.darkBackground,
       onSurface: AppColors.darkPrimaryText,
       error: AppColors.error,
@@ -96,7 +110,7 @@ class AppTheme {
       cardColor: AppColors.darkCard,
       dividerColor: AppColors.darkBorder,
       appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.darkBackground,
+        backgroundColor: Colors.transparent,
         foregroundColor: AppColors.darkPrimaryText,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -115,27 +129,28 @@ class AppTheme {
   }) {
     return TextTheme(
       displayLarge: TextStyle(
-        fontSize: 56,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -1.5,
+        fontSize: 64,
+        fontWeight: FontWeight.w300,
+        letterSpacing: -1.6,
         height: 1.05,
         color: primaryText,
       ),
       headlineLarge: TextStyle(
         fontSize: 28,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         letterSpacing: -0.5,
         color: primaryText,
       ),
       headlineMedium: TextStyle(
         fontSize: 22,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         letterSpacing: -0.3,
         color: primaryText,
       ),
       headlineSmall: TextStyle(
         fontSize: 18,
         fontWeight: FontWeight.w600,
+        letterSpacing: -0.15,
         color: primaryText,
       ),
       bodyLarge: TextStyle(
@@ -154,13 +169,21 @@ class AppTheme {
         color: secondaryText,
       ),
       labelLarge: TextStyle(
-        fontSize: 14,
+        fontSize: 13,
         fontWeight: FontWeight.w600,
+        letterSpacing: 0.15,
         color: primaryText,
       ),
-      labelSmall: TextStyle(
+      labelMedium: TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w500,
+        letterSpacing: 0.2,
+        color: secondaryText,
+      ),
+      labelSmall: TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.5,
         color: secondaryText,
       ),
     );

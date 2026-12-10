@@ -17,14 +17,15 @@ class WeatherServiceException implements Exception {
   String toString() => message;
 }
 
-/// Fetches real-time weather data from the Open-Meteo Forecast API.
+/// Fetches real-time current, hourly, and 7-day forecast weather data
+/// from the Open-Meteo Forecast API.
 class WeatherService {
   final http.Client _client;
 
   WeatherService({http.Client? client}) : _client = client ?? http.Client();
 
-  /// Fetches current weather and today's min/max temperatures for [latitude]
-  /// and [longitude].
+  /// Fetches complete current, 24h+ hourly, and 7-day daily weather forecast
+  /// for [latitude] and [longitude].
   Future<WeatherModel> fetchCurrentWeather({
     required double latitude,
     required double longitude,
@@ -36,9 +37,12 @@ class WeatherService {
         'latitude': latitude.toString(),
         'longitude': longitude.toString(),
         'current':
-            'temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m',
-        'daily': 'temperature_2m_max,temperature_2m_min',
-        'forecast_days': '1',
+            'temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,surface_pressure,is_day',
+        'hourly':
+            'temperature_2m,relative_humidity_2m,dew_point_2m,precipitation_probability,precipitation,weather_code,uv_index,visibility,wind_speed_10m,wind_direction_10m',
+        'daily':
+            'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max,wind_speed_10m_max',
+        'forecast_days': '7',
         'timezone': 'auto',
       },
     );

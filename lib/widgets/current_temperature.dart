@@ -1,223 +1,226 @@
 import 'package:flutter/material.dart';
 
+import '../animations/weather_animation_type.dart';
 import '../models/weather_model.dart';
 import '../utils/app_theme.dart';
+import '../utils/constants.dart';
+import '../utils/weather_background_helper.dart';
+import 'weather_animation_widget.dart';
+import 'weather_header.dart';
 
-/// Hero gradient card displaying current temperature, weather icon, condition,
-/// feels-like temperature, and optional API-supplied min/max temperatures.
+/// Open atmospheric Hero weather section placed directly above the full-screen
+/// animated weather backdrop (no heavy box obscuring the animated sky):
+/// - Animated temperature display via [TweenAnimationBuilder]
+/// - Condition label + "Feels like" subtitle directly over the sky
+/// - Compact translucent high/low & weather illustration accent
 class CurrentTemperatureCard extends StatelessWidget {
   final WeatherModel weather;
   final bool useFahrenheit;
+  final WeatherAnimationType? animationOverride;
+  final bool animationsEnabled;
+  final bool reducedMotion;
+  final bool isActive;
+  final bool isRefreshing;
+  final VoidCallback? onRefresh;
 
   const CurrentTemperatureCard({
     super.key,
     required this.weather,
     required this.useFahrenheit,
+    this.animationOverride,
+    this.animationsEnabled = true,
+    this.reducedMotion = false,
+    this.isActive = true,
+    this.isRefreshing = false,
+    this.onRefresh,
   });
+
+  static const _heroShadows = [
+    Shadow(
+      color: Color(0x66000000),
+      blurRadius: 14,
+      offset: Offset(0, 2),
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final bgTheme = WeatherBackgroundHelper.fromWeather(
+      weatherCode: weather.weatherCode,
+      isDay: weather.isDay,
+      brightness: brightness,
+      windSpeedKmh: weather.windSpeedKmh,
+      overrideType: animationOverride,
+    );
+
     final condition = weather.condition;
-    final tempText = weather.formattedTemperature(useFahrenheit: useFahrenheit);
-    final unitLetter = useFahrenheit ? 'F' : 'C';
+    final targetDisplayTemp = useFahrenheit
+        ? AppConstants.celsiusToFahrenheit(weather.temperatureCelsius)
+        : weather.temperatureCelsius;
+    final unitSuffix = useFahrenheit ? '°F' : '°C';
     final feelsLikeText =
         weather.formattedFeelsLike(useFahrenheit: useFahrenheit);
     final maxText = weather.formattedMax(useFahrenheit: useFahrenheit);
     final minText = weather.formattedMin(useFahrenheit: useFahrenheit);
+    final updatedTimeStr = WeatherHeader.formatTimeLabel(weather.fetchedAt);
+    final reduceTransitions = reducedMotion ||
+        !animationsEnabled ||
+        MediaQuery.disableAnimationsOf(context);
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.primary,
-            AppColors.primaryDeep,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.24),
-            blurRadius: 24,
-            offset: const Offset(0, 12),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: Stack(
-          children: [
-            Positioned(
-              right: -28,
-              bottom: -28,
-              child: Container(
-                width: 150,
-                height: 150,
+    final primaryText = bgTheme.heroTextColor;
+    final mutedText = bgTheme.heroMutedTextColor;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 12, 8, 10),
+      child: Column(
+        children: [
+          // Subtle animated condition emblem & sync pill
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: bgTheme.cardSurface,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: bgTheme.cardBorder, width: 0.8),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    WeatherAnimationWidget(
+                      weatherCode: weather.weatherCode,
+                      isDay: weather.isDay,
+                      size: 22,
+                      animationsEnabled: animationsEnabled,
+                      reducedMotion: reducedMotion,
+                      isActive: isActive,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      WeatherHeader.formatDateLabel(weather.locationNow),
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: mutedText,
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-            Positioned(
-              top: -36,
-              left: -24,
-              child: Container(
-                width: 110,
-                height: 110,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.secondary.withValues(alpha: 0.14),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              InkWell(
+                onTap: isRefreshing ? null : onRefresh,
+                borderRadius: BorderRadius.circular(999),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: bgTheme.cardSurface,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: bgTheme.cardBorder, width: 0.8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              condition.label,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headlineSmall
-                                  ?.copyWith(
-                                    color: Colors.white.withValues(alpha: 0.92),
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.baseline,
-                              textBaseline: TextBaseline.alphabetic,
-                              children: [
-                                Text(
-                                  tempText,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .displayLarge
-                                      ?.copyWith(
-                                        color: Colors.white,
-                                        fontSize: 60,
-                                        fontWeight: FontWeight.w700,
-                                        height: 1.0,
-                                      ),
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  unitLetter,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headlineMedium
-                                      ?.copyWith(
-                                        color: Colors.white
-                                            .withValues(alpha: 0.82),
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
+                      const Icon(
+                        Icons.sync_rounded,
+                        size: 13,
+                        color: AppColors.darkPrimary,
                       ),
-                      const SizedBox(width: 12),
-                      Container(
-                        width: 80,
-                        height: 80,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Icon(
-                          condition.icon,
-                          size: 46,
-                          color: Colors.white,
-                        ),
+                      const SizedBox(width: 4),
+                      Text(
+                        isRefreshing ? 'Updating...' : updatedTimeStr,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: primaryText,
+                              fontWeight: FontWeight.w600,
+                            ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 24),
-                  Container(
-                    padding: const EdgeInsets.only(top: 16),
-                    decoration: BoxDecoration(
-                      border: Border(
-                        top: BorderSide(
-                          color: Colors.white.withValues(alpha: 0.18),
-                        ),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.thermostat_rounded,
-                                size: 18,
-                                color: Colors.white.withValues(alpha: 0.86),
-                              ),
-                              const SizedBox(width: 6),
-                              Flexible(
-                                child: Text(
-                                  'Feels like $feelsLikeText',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .labelLarge
-                                      ?.copyWith(
-                                        color: Colors.white
-                                            .withValues(alpha: 0.95),
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (maxText != null && minText != null) ...[
-                          const SizedBox(width: 12),
-                          Text(
-                            'Max: $maxText',
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelLarge
-                                ?.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                          ),
-                          const SizedBox(width: 10),
-                          Text(
-                            'Min: $minText',
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelLarge
-                                ?.copyWith(
-                                  color: Colors.white.withValues(alpha: 0.78),
-                                  fontWeight: FontWeight.w500,
-                                ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
+          const SizedBox(height: 18),
+
+          // Giant centered luminous temperature over the open sky
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              TweenAnimationBuilder<double>(
+                tween: Tween<double>(end: targetDisplayTemp),
+                duration: reduceTransitions
+                    ? Duration.zero
+                    : const Duration(milliseconds: 520),
+                curve: Curves.easeOutCubic,
+                builder: (context, animatedValue, _) {
+                  return Text(
+                    animatedValue.round().toString(),
+                    style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                          color: primaryText,
+                          fontSize: 78,
+                          fontWeight: FontWeight.w200,
+                          height: 0.96,
+                          shadows: _heroShadows,
+                        ),
+                  );
+                },
+              ),
+              Text(
+                unitSuffix,
+                style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                      color: primaryText.withValues(alpha: 0.92),
+                      fontSize: 34,
+                      fontWeight: FontWeight.w300,
+                      shadows: _heroShadows,
+                    ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            condition.label,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  color: primaryText,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 22,
+                  shadows: _heroShadows,
+                ),
+          ),
+          const SizedBox(height: 4),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                'Feels like $feelsLikeText',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: mutedText,
+                      fontWeight: FontWeight.w500,
+                      shadows: _heroShadows,
+                    ),
+              ),
+              if (maxText != null && minText != null) ...[
+                Text(
+                  '  •  ',
+                  style: TextStyle(color: mutedText, shadows: _heroShadows),
+                ),
+                Text(
+                  'H:$maxText  L:$minText',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: mutedText,
+                        fontWeight: FontWeight.w500,
+                        shadows: _heroShadows,
+                      ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 10),
+        ],
       ),
     );
   }
